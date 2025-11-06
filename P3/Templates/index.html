@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Luna Chatbot</title>
+</head>
+<body style="background:#111;color:#eee;font-family:Arial;">
+  <div style="width:400px;margin:auto;margin-top:100px;text-align:center;">
+    <h2>💬 Luna Chatbot</h2>
+    <div id="chat" style="border:1px solid #444;padding:10px;height:300px;overflow-y:auto;text-align:left;"></div>
+    <input id="msg" type="text" placeholder="Type a message..." style="width:80%;padding:5px;">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const msg = document.getElementById("msg").value;
+      if (!msg) return;
+      const chat = document.getElementById("chat");
+      chat.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+      document.getElementById("msg").value = "";
+
+      const res = await fetch("/get_response", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg })
+      });
+
+      const data = await res.json();
+      chat.innerHTML += `<div><b>Bot:</b> ${data.reply}</div>`;
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>
